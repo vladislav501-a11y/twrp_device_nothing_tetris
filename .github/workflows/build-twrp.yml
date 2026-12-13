@@ -29,8 +29,24 @@ jobs:
           sudo rm -rf /usr/local/lib/android
           sudo rm -rf /opt/ghc
           sudo rm -rf /opt/hostedtoolcache/CodeQL
+          sudo rm -rf /usr/share/swift
+          sudo rm -rf /usr/local/share/boost
+          sudo rm -rf /usr/local/lib/node_modules
           sudo docker image prune --all --force || true
           echo "Disk space after cleanup:"
+          df -h
+
+      - name: Configure Swap (24 GB for Android 14 Soong)
+        run: |
+          sudo swapoff -a || true
+          sudo rm -f /mnt/swapfile /swapfile || true
+          sudo fallocate -l 24G /swapfile
+          sudo chmod 600 /swapfile
+          sudo mkswap /swapfile
+          sudo swapon /swapfile
+          sudo sysctl -w vm.swappiness=20
+          free -h
+          swapon --show
           df -h
 
       - name: Checkout Device Tree
@@ -79,13 +95,21 @@ jobs:
           cd ~/twrp
           source build/envsetup.sh
           export ALLOW_MISSING_DEPENDENCIES=true
+          export GOGC=50
+          export GOMEMLIMIT=14GiB
+          free -h
+          swapon --show
           ls build/release/build_config/ build/release/release_configs/ 2>/dev/null || true
           lunch twrp_tetris-ap2a-eng \
             || lunch twrp_tetris-ap1a-eng \
             || lunch twrp_tetris-trunk_staging-eng \
             || lunch twrp_tetris-eng \
             || lunch twrp_tetris-userdebug
-          mka vendorbootimage -j$(nproc --all) || m vendorbootimage -j$(nproc --all)
+          if command -v mka >/dev/null 2>&1; then
+            mka vendorbootimage -j$(nproc)
+          else
+            m vendorbootimage -j$(nproc)
+          fi
 
       - name: Prepare Artifacts
         run: |

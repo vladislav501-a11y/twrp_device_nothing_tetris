@@ -21,15 +21,8 @@ PRODUCT_PACKAGES += \
 
 # A/B & Update Engine (for Install / payload.bin flashing)
 PRODUCT_PACKAGES += \
-    update_engine_sideload \
-    otapreopt_script \
-    cppreopts.sh \
-    update_verifier \
-    checkpoint_gc
+    update_engine_sideload
 
-# Boot Control HAL
+# Boot Control HAL (AIDL recovery service matching tetris_trustonic.xml)
 PRODUCT_PACKAGES += \
-    android.hardware.boot-service.default_recovery \
-    android.hardware.boot@1.2-impl \
-    android.hardware.boot@1.2-impl.recovery \
-    android.hardware.boot@1.2-service
+    android.hardware.boot-service.default_recovery
