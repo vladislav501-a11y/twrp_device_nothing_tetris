@@ -90,6 +90,15 @@ jobs:
           sed -i 's/rsync -a --exclude=sdcard/rsync -a --force --exclude=sdcard --exclude=\/root\/vendor --exclude=root\/vendor --exclude=\/root\/product --exclude=root\/product --exclude=\/root\/system_ext --exclude=root\/system_ext --exclude=\/root\/odm --exclude=root\/odm/g' ~/twrp/build/make/core/Makefile || true
           grep -n "rsync -a" ~/twrp/build/make/core/Makefile || true
 
+      - name: Patch TWRP 14.1 stale -ndk_platform libs to -ndk
+        run: |
+          sed -i 's/-ndk_platform/-ndk/g' \
+            ~/twrp/bootable/recovery/Android.mk \
+            ~/twrp/bootable/recovery/libtar/Android.mk
+          grep -nE "android\.(security|system\.keystore2)" \
+            ~/twrp/bootable/recovery/Android.mk \
+            ~/twrp/bootable/recovery/libtar/Android.mk || true
+
       - name: Build TWRP (vendor_boot)
         run: |
           cd ~/twrp
