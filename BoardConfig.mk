@@ -91,7 +91,6 @@ BOARD_SUPER_PARTITION_GROUPS := nothing_dynamic_partitions
 BOARD_NOTHING_DYNAMIC_PARTITIONS_SIZE := 9122611200
 BOARD_NOTHING_DYNAMIC_PARTITIONS_PARTITION_LIST := \
     system \
-    system_dlkm \
     system_ext \
     vendor \
     vendor_dlkm \

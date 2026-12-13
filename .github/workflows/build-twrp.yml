@@ -113,11 +113,11 @@ jobs:
           free -h
           swapon --show
           ls build/release/build_config/ build/release/release_configs/ 2>/dev/null || true
-          lunch twrp_tetris-ap2a-eng \
+          lunch twrp_tetris-eng \
+            || lunch twrp_tetris-userdebug \
+            || lunch twrp_tetris-ap2a-eng \
             || lunch twrp_tetris-ap1a-eng \
-            || lunch twrp_tetris-trunk_staging-eng \
-            || lunch twrp_tetris-eng \
-            || lunch twrp_tetris-userdebug
+            || lunch twrp_tetris-trunk_staging-eng
           if command -v mka >/dev/null 2>&1; then
             mka vendorbootimage -j$(nproc)
           else
