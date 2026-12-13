@@ -6,11 +6,11 @@ on:
       MANIFEST_BRANCH:
         description: 'TWRP Manifest Branch'
         required: true
-        default: 'twrp-12.1'
+        default: 'twrp-14.1'
         type: choice
         options:
+        - twrp-14.1
         - twrp-12.1
-        - twrp-14.0
   push:
     branches:
       - main
@@ -58,7 +58,7 @@ jobs:
           cd ~/twrp
           BRANCH="${{ github.event.inputs.MANIFEST_BRANCH }}"
           if [ -z "$BRANCH" ]; then
-            BRANCH="twrp-12.1"
+            BRANCH="twrp-14.1"
           fi
           echo "Syncing branch: $BRANCH"
           ~/bin/repo init --depth=1 -u https://github.com/minimal-manifest-twrp/platform_manifest_twrp_aosp.git -b $BRANCH

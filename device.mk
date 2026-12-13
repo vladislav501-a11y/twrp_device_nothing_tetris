@@ -14,6 +14,22 @@ $(call inherit-product, $(SRC_TARGET_DIR)/product/virtual_ab_ota.mk)
 PRODUCT_BUILD_SUPER_PARTITION := false
 PRODUCT_USE_DYNAMIC_PARTITIONS := true
 
-# Partitions
+# Partitions & Fastbootd
 PRODUCT_PACKAGES += \
-    fastbootd
+    fastbootd \
+    android.hardware.fastboot@1.1-impl-mock
+
+# A/B & Update Engine (for Install / payload.bin flashing)
+PRODUCT_PACKAGES += \
+    update_engine_sideload \
+    otapreopt_script \
+    cppreopts.sh \
+    update_verifier \
+    checkpoint_gc
+
+# Boot Control HAL
+PRODUCT_PACKAGES += \
+    android.hardware.boot-service.default_recovery \
+    android.hardware.boot@1.2-impl \
+    android.hardware.boot@1.2-impl.recovery \
+    android.hardware.boot@1.2-service
