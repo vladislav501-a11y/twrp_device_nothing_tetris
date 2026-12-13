@@ -23,6 +23,6 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     update_engine_sideload
 
-# Boot Control HAL (AIDL recovery service matching tetris_trustonic.xml)
+# Boot Control HAL (recovery)
 PRODUCT_PACKAGES += \
-    android.hardware.boot-service.default_recovery
+    android.hardware.boot@1.2-impl-recovery
