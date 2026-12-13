@@ -79,8 +79,13 @@ jobs:
           cd ~/twrp
           source build/envsetup.sh
           export ALLOW_MISSING_DEPENDENCIES=true
-          lunch twrp_tetris-eng || lunch twrp_tetris-userdebug
-          mka vendorbootimage -j$(nproc --all)
+          ls build/release/build_config/ build/release/release_configs/ 2>/dev/null || true
+          lunch twrp_tetris-ap2a-eng \
+            || lunch twrp_tetris-ap1a-eng \
+            || lunch twrp_tetris-trunk_staging-eng \
+            || lunch twrp_tetris-eng \
+            || lunch twrp_tetris-userdebug
+          mka vendorbootimage -j$(nproc --all) || m vendorbootimage -j$(nproc --all)
 
       - name: Prepare Artifacts
         run: |
