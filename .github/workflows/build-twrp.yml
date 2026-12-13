@@ -28,19 +28,20 @@ jobs:
           sudo rm -rf /usr/share/dotnet
           sudo rm -rf /usr/local/lib/android
           sudo rm -rf /opt/ghc
-          sudo rm -rf /opt/hostedtoolcache/CodeQL
+          sudo rm -rf /opt/hostedtoolcache
           sudo rm -rf /usr/share/swift
           sudo rm -rf /usr/local/share/boost
           sudo rm -rf /usr/local/lib/node_modules
+          sudo rm -rf /usr/share/miniconda /usr/local/share/chromium /usr/local/share/powershell /usr/local/aws-cli
           sudo docker image prune --all --force || true
           echo "Disk space after cleanup:"
           df -h
 
-      - name: Configure Swap (24 GB for Android 14 Soong)
+      - name: Configure Swap (16 GB for Android 14 Soong)
         run: |
           sudo swapoff -a || true
           sudo rm -f /mnt/swapfile /swapfile || true
-          sudo fallocate -l 24G /swapfile
+          sudo fallocate -l 16G /swapfile
           sudo chmod 600 /swapfile
           sudo mkswap /swapfile
           sudo swapon /swapfile
@@ -79,6 +80,9 @@ jobs:
           echo "Syncing branch: $BRANCH"
           ~/bin/repo init --depth=1 -u https://github.com/minimal-manifest-twrp/platform_manifest_twrp_aosp.git -b $BRANCH
           ~/bin/repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
+          echo "Removing .repo metadata to reclaim ~35-40 GB before build..."
+          rm -rf ~/twrp/.repo
+          df -h
 
       - name: Move Device Tree into Build Tree
         run: |
