@@ -6,9 +6,10 @@ on:
       MANIFEST_BRANCH:
         description: 'TWRP Manifest Branch'
         required: true
-        default: 'twrp-12.1'
+        default: 'twrp-16.0'
         type: choice
         options:
+        - twrp-16.0
         - twrp-12.1
         - twrp-14.1
   push:
@@ -75,10 +76,15 @@ jobs:
           cd ~/twrp
           BRANCH="${{ github.event.inputs.MANIFEST_BRANCH }}"
           if [ -z "$BRANCH" ]; then
-            BRANCH="twrp-12.1"
+            BRANCH="twrp-16.0"
           fi
           echo "Syncing branch: $BRANCH"
-          ~/bin/repo init --depth=1 -u https://github.com/minimal-manifest-twrp/platform_manifest_twrp_aosp.git -b $BRANCH
+          if [ "$BRANCH" = "twrp-16.0" ]; then
+            MANIFEST_URL="https://github.com/TWRP-Test/platform_manifest_twrp_aosp.git"
+          else
+            MANIFEST_URL="https://github.com/minimal-manifest-twrp/platform_manifest_twrp_aosp.git"
+          fi
+          ~/bin/repo init --depth=1 -u "$MANIFEST_URL" -b "$BRANCH"
           ~/bin/repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
           echo "Removing .repo metadata to reclaim ~35-40 GB before build..."
           rm -rf ~/twrp/.repo
@@ -113,11 +119,13 @@ jobs:
           free -h
           swapon --show
           ls build/release/build_config/ build/release/release_configs/ 2>/dev/null || true
-          lunch twrp_tetris-eng \
-            || lunch twrp_tetris-userdebug \
+          lunch twrp_tetris-bp2a-eng \
+            || lunch twrp_tetris-bp1a-eng \
+            || lunch twrp_tetris-trunk_staging-eng \
             || lunch twrp_tetris-ap2a-eng \
             || lunch twrp_tetris-ap1a-eng \
-            || lunch twrp_tetris-trunk_staging-eng
+            || lunch twrp_tetris-eng \
+            || lunch twrp_tetris-userdebug
           if command -v mka >/dev/null 2>&1; then
             mka vendorbootimage -j$(nproc)
           else

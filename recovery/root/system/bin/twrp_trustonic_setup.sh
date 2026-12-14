@@ -360,11 +360,11 @@ fi
 # path expected by the proprietary Trustonic HALs.  The recovery process waits
 # up to 15 seconds for recovery.trustonic.ready, so keep this wait bounded.
 attempts=0
-while ! grep -q "Settings storage is" /tmp/recovery.log 2>/dev/null && [ "$attempts" -lt 100 ]; do
+while ! grep -qE "Settings storage is|Backup folder set to" /tmp/recovery.log 2>/dev/null && [ "$attempts" -lt 100 ]; do
     sleep 0.1
     attempts=$((attempts + 1))
 done
-if ! grep -q "Settings storage is" /tmp/recovery.log 2>/dev/null; then
+if ! grep -qE "Settings storage is|Backup folder set to" /tmp/recovery.log 2>/dev/null; then
     log "fatal: recovery vendor-unmount cycle did not finish"
     exit 1
 fi
