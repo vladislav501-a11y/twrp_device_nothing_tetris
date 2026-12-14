@@ -38,15 +38,21 @@ jobs:
           echo "Disk space after cleanup:"
           df -h
 
-      - name: Configure Swap (16 GB for Android 14 Soong)
+      - name: Configure ZRAM (12 GB) + Swap (24 GB) for Android 16 Soong
         run: |
           sudo swapoff -a || true
           sudo rm -f /mnt/swapfile /swapfile || true
-          sudo fallocate -l 16G /swapfile
+          if sudo modprobe zram num_devices=1 2>/dev/null; then
+            echo zstd | sudo tee /sys/block/zram0/comp_algorithm >/dev/null 2>&1 || echo lz4 | sudo tee /sys/block/zram0/comp_algorithm >/dev/null 2>&1 || true
+            echo 12G | sudo tee /sys/block/zram0/disksize >/dev/null
+            sudo mkswap /dev/zram0
+            sudo swapon -p 100 /dev/zram0
+          fi
+          sudo fallocate -l 24G /swapfile
           sudo chmod 600 /swapfile
           sudo mkswap /swapfile
-          sudo swapon /swapfile
-          sudo sysctl -w vm.swappiness=20
+          sudo swapon -p 10 /swapfile
+          sudo sysctl -w vm.swappiness=60
           free -h
           swapon --show
           df -h
@@ -127,9 +133,9 @@ jobs:
             || lunch twrp_tetris-eng \
             || lunch twrp_tetris-userdebug
           if command -v mka >/dev/null 2>&1; then
-            mka vendorbootimage -j$(nproc)
+            mka vendorbootimage -j2
           else
-            m vendorbootimage -j$(nproc)
+            m vendorbootimage -j2
           fi
 
       - name: Prepare Artifacts
