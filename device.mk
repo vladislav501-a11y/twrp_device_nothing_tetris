@@ -23,6 +23,8 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     update_engine_sideload
 
-# Boot Control HAL (recovery)
+# Boot Control & Health HALs (recovery AIDL + HIDL)
 PRODUCT_PACKAGES += \
-    android.hardware.boot@1.2-impl-recovery
+    android.hardware.boot-service.default_recovery \
+    android.hardware.boot@1.2-impl-recovery \
+    android.hardware.health-service.example_recovery

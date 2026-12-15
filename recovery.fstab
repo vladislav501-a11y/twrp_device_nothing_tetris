@@ -35,6 +35,4 @@ system_dlkm /system_dlkm erofs ro wait,slotselect,avb,logical,first_stage_mount
 
 /dev/block/by-name/init_boot /init_boot emmc defaults defaults
 /dev/block/by-name/boot /boot emmc defaults first_stage_mount,nofail,slotselect
-# /persist - used for modem, Wi-Fi, and Bluetooth configs
-/dev/block/by-name/persist   /persist    ext4   noatime,nosuid,nodev,noauto_da_alloc,commit=1,nodelalloc   wait,check,formattable
 /dev/block/by-name/vendor_boot /vendor_boot emmc defaults defaults

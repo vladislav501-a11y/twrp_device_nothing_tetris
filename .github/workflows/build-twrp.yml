@@ -6,12 +6,12 @@ on:
       MANIFEST_BRANCH:
         description: 'TWRP Manifest Branch'
         required: true
-        default: 'twrp-16.0'
+        default: 'twrp-14.1'
         type: choice
         options:
-        - twrp-16.0
-        - twrp-12.1
         - twrp-14.1
+        - twrp-12.1
+        - twrp-16.0
   push:
     branches:
       - main
@@ -82,7 +82,7 @@ jobs:
           cd ~/twrp
           BRANCH="${{ github.event.inputs.MANIFEST_BRANCH }}"
           if [ -z "$BRANCH" ]; then
-            BRANCH="twrp-16.0"
+            BRANCH="twrp-14.1"
           fi
           echo "Syncing branch: $BRANCH"
           if [ "$BRANCH" = "twrp-16.0" ]; then
@@ -106,10 +106,18 @@ jobs:
           sed -i 's/rsync -a --exclude=sdcard/rsync -a --force --exclude=sdcard --exclude=\/root\/vendor --exclude=root\/vendor --exclude=\/root\/product --exclude=root\/product --exclude=\/root\/system_ext --exclude=root\/system_ext --exclude=\/root\/odm --exclude=root\/odm/g' ~/twrp/build/make/core/Makefile || true
           grep -n "rsync -a" ~/twrp/build/make/core/Makefile || true
 
-      - name: Patch TWRP 14.1 stale -ndk_platform libs to -ndk
+      - name: Patch TWRP 14.1 (Gerrit 8745 fscrypt/libtar + 8739 task_profiles + ndk)
         run: |
           BRANCH="${{ github.event.inputs.MANIFEST_BRANCH }}"
+          if [ -z "$BRANCH" ]; then
+            BRANCH="twrp-14.1"
+          fi
           if [ "$BRANCH" = "twrp-14.1" ]; then
+            cd ~/twrp/bootable/recovery
+            git fetch https://gerrit.twrp.me/android_bootable_recovery refs/changes/45/8745/16
+            git checkout FETCH_HEAD
+            git fetch https://gerrit.twrp.me/android_bootable_recovery refs/changes/39/8739/4
+            git cherry-pick FETCH_HEAD || git cherry-pick --abort
             sed -i 's/-ndk_platform/-ndk/g' \
               ~/twrp/bootable/recovery/Android.mk \
               ~/twrp/bootable/recovery/libtar/Android.mk

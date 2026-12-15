@@ -17,7 +17,6 @@
 
 # Sensitive Data
 /nvcfg			ext4		/dev/block/by-name/nvcfg										flags=display=nvcfg;backup
-/persist		emmc		/dev/block/by-name/persist										flags=display=persist;backup;wipeingui=0
 /frp			emmc		/dev/block/by-name/frp											flags=display=frp;backup
 
 # IMEI and modem related
